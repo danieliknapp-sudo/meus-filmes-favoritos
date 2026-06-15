@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineStream — Seus Filmes Favoritos</title>
+  <style>
+    /* ===================== RESET & BASE ===================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-primary:    #0f0f0f;
+      --bg-secondary:  #1a1a1a;
+      --bg-card:       #212121;
+      --bg-hover:      #2d2d2d;
+      --accent:        #ff0000;
+      --accent-hover:  #cc0000;
+      --text-primary:  #f1f1f1;
+      --text-secondary:#aaaaaa;
+      --text-muted:    #717171;
+      --border:        #303030;
+      --radius-sm:     6px;
+      --radius-md:     10px;
+      --radius-lg:     14px;
+      --shadow:        0 4px 20px rgba(0,0,0,0.6);
+      --transition:    0.25s ease;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ===================== HEADER / NAVBAR ===================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-icon svg { fill: #fff; width: 20px; height: 20px; }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text span { color: var(--accent); }
+
+    /* Search bar */
+    .search-bar {
+      display: flex;
+      flex: 1;
+      max-width: 560px;
+      height: 38px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-right: none;
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+      padding: 0 16px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .search-bar input:focus { border-color: #3ea6ff; }
+    .search-bar input::placeholder { color: var(--text-muted); }
+
+    .search-bar button {
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0 18px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .search-bar button:hover { background: #3d3d3d; }
+
+    /* Nav actions */
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    /* ===================== CATEGORY CHIPS ===================== */
+    .categories {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .categories::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      white-space: nowrap;
+    }
+
+    .chip:hover, .chip.active {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      border-color: transparent;
+    }
+
+    /* ===================== MAIN LAYOUT ===================== */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    /* ===================== SECTION TITLE ===================== */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .see-all {
+      font-size: 0.85rem;
+      color: #3ea6ff;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .see-all:hover { text-decoration: underline; }
+
+    /* ===================== FEATURED CARD (DESTAQUE) ===================== */
+    .featured-section { margin-bottom: 48px; }
+
+    .featured-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-card);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 340px;
+    }
+
+    @media (max-width: 768px) {
+      .featured-card { grid-template-columns: 1fr; }
+    }
+
+    .featured-iframe-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+    }
+
+    .featured-iframe-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .featured-info {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+
+    .featured-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .featured-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .featured-meta .rating {
+      color: #ffd700;
+      font-weight: 700;
+    }
+
+    .featured-desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .featured-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn-watch {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 22px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .btn-watch:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 22px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--transition);
+    }
+
+    .btn-outline:hover { background: var(--bg-hover); }
+
+    /* ===================== MOVIE GRID ===================== */
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+
+    /* ===================== MOVIE CARD ===================== */
+    .movie-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.7);
+      border-color: #444;
+    }
+
+    /* Thumbnail / iframe wrapper */
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .thumb-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      pointer-events: none; /* clique vai para o card, não para o iframe */
+      transition: transform 0.4s ease;
+    }
+
+    .movie-card:hover .thumb-wrap iframe { transform: scale(1.04); }
+
+    /* Overlay play button */
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.35);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .movie-card:hover .play-overlay { opacity: 1; }
+
+    .play-btn-circle {
+      width: 52px;
+      height: 52px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--transition);
+    }
+
+    .play-btn-circle:hover { transform: scale(1.1); }
+
+    .play-btn-circle svg { fill: var(--accent); width: 22px; height: 22px; margin-left: 3px; }
+
+    /* Duration badge */
+    .duration-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Genre tag */
+    .genre-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    /* Card body */
+    .card-body {
+      padding: 14px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card-rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #ffd700;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .card-rating svg { fill: #ffd700; width: 13px; height: 13px; }
+
+    .card-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ===================== MODAL ===================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 900px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+      overflow: hidden;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.94) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-video {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+    }
+
+    .modal-video iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .modal-body {
+      padding: 22px 26px 26px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .modal-close {
+      background: var(--bg-hover);
+      border: none;
+      color: var(--text-primary);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition);
+    }
+
+    .modal-close:hover { background: #444; }
+
+    .modal-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .modal-meta .rating { color: #ffd700; font-weight: 700; }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ===================== FOOTER ===================== */
+    footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 24px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    footer a { color: #3ea6ff; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ===================== SCROLLBAR ===================== */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    /* ===================== RESPONSIVE ===================== */
+    @media (max-width: 600px) {
+      header { padding: 0 14px; }
+      main { padding: 18px 14px 40px; }
+      .featured-title { font-size: 1.3rem; }
+      .featured-info { padding: 20px 18px; }
+      .movie-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== HEADER ==================== -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M10 15.5l6-3.5-6-3.5v7zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>
+    </div>
+    <span class="logo-text">Cine<span>Stream</span></span>
+  </a>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Pesquisar filmes..." />
+    <button onclick="filterMovies()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="nav-actions">
+    <button class="btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:4px">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+      </svg>
+      Entrar
+    </button>
+  </div>
+</header>
+
+<!-- ==================== CATEGORIES ==================== -->
+<div class="categories" id="categories">
+  <div class="chip active" onclick="setCategory(this,'Todos')">Todos</div>
+  <div class="chip" onclick="setCategory(this,'Ação')">Ação</div>
+  <div class="chip" onclick="setCategory(this,'Aventura')">Aventura</div>
+  <div class="chip" onclick="setCategory(this,'Ficção Científica')">Ficção Científica</div>
+  <div class="chip" onclick="setCategory(this,'Terror')">Terror</div>
+  <div class="chip" onclick="setCategory(this,'Animação')">Animação</div>
+  <div class="chip" onclick="setCategory(this,'Drama')">Drama</div>
+  <div class="chip" onclick="setCategory(this,'Comédia')">Comédia</div>
+  <div class="chip" onclick="setCategory(this,'Suspense')">Suspense</div>
+</div>
+
+<!-- ==================== MAIN ==================== -->
+<main>
+
+  <!-- DESTAQUE: Jurassic Park 3 -->
+  <section class="featured-section">
+    <div class="section-header">
+      <h2 class="section-title">Em Destaque</h2>
+    </div>
+
+    <div class="featured-card" onclick="openModal(0)">
+      <div class="featured-iframe-wrap">
+        <iframe
+          src="https://www.youtube.com/embed/oKiSWA2KQEM?autoplay=0&mute=1&controls=1&rel=0"
+          title="Jurassic Park III — Trailer Oficial"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="featured-info">
+        <span class="badge">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Em Destaque
+        </span>
+        <h1 class="featured-title">Jurassic Park III</h1>
+        <div class="featured-meta">
+          <span class="rating">★ 5.9</span>
+          <span>2001</span>
+          <span>1h 32min</span>
+          <span>Aventura · Ficção Científica</span>
+        </div>
+        <p class="featured-desc">
+          O Dr. Alan Grant é enganado por um casal que o leva de volta à Ilha Sorna — a segunda ilha de dinossauros — sob o pretexto de um sobrevoo turístico. O que começa como uma viagem aparentemente segura rapidamente se transforma em uma batalha desesperada pela sobrevivência, com criaturas ainda mais perigosas do que as encontradas anteriormente.
+        </p>
+        <div class="featured-actions">
+          <button class="btn-watch" onclick="event.stopPropagation(); openModal(0)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Assistir Agora
+          </button>
+          <button class="btn-outline" onclick="event.stopPropagation()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13H5v-2h14v2z"/><path d="M12 5v14" stroke="currentColor" stroke-width="2"/></svg>
+            Minha Lista
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRADE DE FILMES -->
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">Filmes Populares</h2>
+      <a class="see-all" href="#">Ver todos →</a>
+    </div>
+
+    <div class="movie-grid" id="movieGrid">
+      <!-- Os cards são gerados pelo JavaScript abaixo -->
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== MODAL ==================== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-video">
+      <iframe id="modalIframe" src="" title="Filme" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="modal-body">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <p>© 2025 CineStream — Todos os direitos reservados. Conteúdo incorporado via <a href="https://www.youtube.com" target="_blank">YouTube</a>.</p>
+</footer>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+  /* ======================================================
+     BANCO DE DADOS DOS FILMES
+     Substitua os embedIds pelos IDs reais dos trailers
+     no YouTube para exibir os vídeos corretos.
+  ====================================================== */
+  const movies = [
+    {
+      id: 0,
+      title: "Jurassic Park III",
+      year: 2001,
+      duration: "1h 32min",
+      rating: 5.9,
+      genre: "Aventura",
+      categories: ["Aventura", "Ficção Científica"],
+      embedId: "oKiSWA2KQEM",  // Trailer oficial JP3
+      description: "O Dr. Alan Grant é enganado por um casal que o leva de volta à Ilha Sorna. Uma batalha pela sobrevivência contra dinossauros ainda mais perigosos se inicia.",
+      fullDesc: "O Dr. Alan Grant é enganado por um casal abastado, Paul e Amanda Kirby, que o convence a fazer um sobrevoo sobre a Ilha Sorna — a segunda ilha de dinossauros criada pela InGen. Mas o avião pousa na ilha, e o que parecia ser uma simples viagem turística revela-se uma missão de resgate desesperada. Agora, cercados por predadores evoluídos e sem saída aparente, Grant e o grupo precisam lutar pela sobrevivência enquanto descobrem os segredos sombrios que a ilha ainda guarda."
+    },
+    {
+      id: 1,
+      title: "Jurassic Park",
+      year: 1993,
+      duration: "2h 7min",
+      rating: 8.1,
+      genre: "Aventura",
+      categories: ["Aventura", "Ficção Científica"],
+      embedId: "lc0UehYemQA",
+      description: "Um parque temático com dinossauros clonados entra em colapso quando os sistemas de segurança falham, liberando as criaturas.",
+      fullDesc: "O bilionário John Hammond convida um grupo seleto de especialistas para validar seu parque temático revolucionário: o Jurassic Park, uma ilha habitada por dinossauros clonados a partir de DNA preservado em âmbar. Quando os sistemas de segurança falham, as criaturas se libertam e o parque se transforma em um pesadelo."
+    },
+    {
+      id: 2,
+      title: "O Mundo Perdido: Jurassic Park",
+      year: 1997,
+      duration: "2h 9min",
+      rating: 6.5,
+      genre: "Aventura",
+      categories: ["Aventura", "Ficção Científica"],
+      embedId: "RFinNxS5KN4",
+      description: "Quatro anos após o desastre, uma equipe retorna à Ilha Sorna para documentar os dinossauros em seu habitat natural.",
+      fullDesc: "Quatro anos após o desastre de Jurassic Park, o Dr. Ian Malcolm descobre que existe uma segunda ilha — a Ilha Sorna — onde os dinossauros vivem em liberdade. Ele lidera uma expedição para documentar os animais, mas logo enfrenta uma equipe rival e o caos inevitável que os dinossauros trazem."
+    },
+    {
+      id: 3,
+      title: "Jurassic World",
+      year: 2015,
+      duration: "2h 4min",
+      rating: 7.0,
+      genre: "Ação",
+      categories: ["Ação", "Aventura", "Ficção Científica"],
+      embedId: "RFinNxS5KN4",
+      description: "Vinte e dois anos depois, o parque está em pleno funcionamento — até que um dinossauro geneticamente modificado escapa.",
+      fullDesc: "Vinte e dois anos após os eventos de Jurassic Park, a Ilha Nublar agora abriga um parque temático totalmente funcional chamado Jurassic World. Quando um novo dinossauro geneticamente modificado, o Indominus Rex, escapa de seu recinto, o caos se instala e o gerente de operações Owen Grady precisa agir."
+    },
+    {
+      id: 4,
+      title: "Jurassic World: Reino Ameaçado",
+      year: 2018,
+      duration: "2h 8min",
+      rating: 6.2,
+      genre: "Ação",
+      categories: ["Ação", "Aventura"],
+      embedId: "_wr4lEFJDEQ",
+      description: "Owen e Claire retornam à ilha para salvar os dinossauros de um vulcão em erupção, mas descobrem uma conspiração sombria.",
+      fullDesc: "Três anos após a destruição do Jurassic World, Owen Grady e Claire Dearing retornam à Ilha Nublar para salvar os dinossauros restantes de um vulcão em erupção. Mas ao chegarem, descobrem um esquema sinistro que ameaça não apenas os dinossauros, mas toda a humanidade."
+    },
+    {
+      id: 5,
+      title: "Jurassic World: Domínio",
+      year: 2022,
+      duration: "2h 27min",
+      rating: 5.6,
+      genre: "Ação",
+      categories: ["Ação", "Aventura", "Ficção Científica"],
+      embedId: "fb5ELWi-ekk",
+      description: "Dinossauros agora vivem e caçam ao lado dos humanos em todo o mundo. A ordem natural está em colapso.",
+      fullDesc: "Quatro anos após os eventos de Reino Ameaçado, dinossauros agora vivem e caçam ao lado dos humanos em todo o mundo. Owen Grady e Claire Dearing vivem escondidos com Maisie Lockwood, enquanto os personagens originais da trilogia — Dr. Alan Grant, Dr. Ellie Sattler e Dr. Ian Malcolm — se reúnem para enfrentar uma nova ameaça."
+    },
+    {
+      id: 6,
+      title: "Godzilla",
+      year: 2014,
+      duration: "2h 3min",
+      rating: 6.4,
+      genre: "Ficção Científica",
+      categories: ["Ação", "Ficção Científica"],
+      embedId: "vIu85WQTPRc",
+      description: "A humanidade descobre que monstros colossos — MUTOs — ameaçam a civilização, e apenas Godzilla pode detê-los.",
+      fullDesc: "Após décadas de segredo governamental, a verdade emerge: monstros colossos chamados MUTOs acordaram e ameaçam a civilização. O único capaz de restaurar o equilíbrio é Godzilla, o rei dos monstros, que emerge das profundezas do oceano para uma batalha épica."
+    },
+    {
+      id: 7,
+      title: "Kong: A Ilha da Caveira",
+      year: 2017,
+      duration: "1h 58min",
+      rating: 6.6,
+      genre: "Aventura",
+      categories: ["Ação", "Aventura", "Ficção Científica"],
+      embedId: "YPabHwFGOWY",
+      description: "Uma expedição à misteriosa Ilha da Caveira encontra Kong, o maior primata já visto, e outras criaturas aterrorizantes.",
+      fullDesc: "Em 1973, uma expedição científica e militar é enviada para explorar a misteriosa Ilha da Caveira, um lugar onde nenhum mapa chega. Lá, eles encontram Kong — um primata colossal — e descobrem que a ilha é um ecossistema habitado por criaturas extraordinárias e perigosas."
+    }
+  ];
+
+  let currentCategory = "Todos";
+
+  /* ======================================================
+     RENDERIZAR CARDS
+  ====================================================== */
+  function renderCards(list) {
+    const grid = document.getElementById("movieGrid");
+    grid.innerHTML = "";
+
+    if (list.length === 0) {
+      grid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;text-align:center;padding:40px 0;">Nenhum filme encontrado.</p>`;
+      return;
+    }
+
+    list.forEach(movie => {
+      const card = document.createElement("div");
+      card.className = "movie-card";
+      card.setAttribute("data-id", movie.id);
+      card.onclick = () => openModal(movie.id);
+
+      card.innerHTML = `
+        <div class="thumb-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/${movie.embedId}?autoplay=0&mute=1&controls=0&rel=0&showinfo=0&modestbranding=1"
+            title="${movie.title}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            loading="lazy"
+          ></iframe>
+          <div class="play-overlay">
+            <div class="play-btn-circle">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <span class="genre-tag">${movie.genre}</span>
+          <span class="duration-badge">${movie.duration}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${movie.title}</div>
+          <div class="card-meta">
+            <span>${movie.year}</span>
+            <div class="card-rating">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              ${movie.rating.toFixed(1)}
+            </div>
+          </div>
+          <p class="card-desc">${movie.description}</p>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  /* ======================================================
+     FILTRO POR CATEGORIA
+  ====================================================== */
+  function setCategory(el, cat) {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    currentCategory = cat;
+    applyFilters();
+  }
+
+  /* ======================================================
+     FILTRO POR BUSCA
+  ====================================================== */
+  function filterMovies() {
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const query = document.getElementById("searchInput").value.toLowerCase().trim();
+    let filtered = movies;
+
+    if (currentCategory !== "Todos") {
+      filtered = filtered.filter(m => m.categories.includes(currentCategory));
+    }
+
+    if (query) {
+      filtered = filtered.filter(m =>
+        m.title.toLowerCase().includes(query) ||
+        m.description.toLowerCase().includes(query) ||
+        m.genre.toLowerCase().includes(query)
+      );
+    }
+
+    renderCards(filtered);
+  }
+
+  // Busca ao pressionar Enter
+  document.getElementById("searchInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") filterMovies();
+  });
+
+  // Busca em tempo real
+  document.getElementById("searchInput").addEventListener("input", applyFilters);
+
+  /* ======================================================
+     MODAL
+  ====================================================== */
+  function openModal(id) {
+    const movie = movies.find(m => m.id === id);
+    if (!movie) return;
+
+    document.getElementById("modalTitle").textContent = movie.title;
+    document.getElementById("modalDesc").textContent = movie.fullDesc || movie.description;
+    document.getElementById("modalMeta").innerHTML = `
+      <span class="rating">★ ${movie.rating.toFixed(1)}</span>
+      <span>${movie.year}</span>
+      <span>${movie.duration}</span>
+      <span>${movie.categories.join(" · ")}</span>
+    `;
+    document.getElementById("modalIframe").src =
+      `https://www.youtube.com/embed/${movie.embedId}?autoplay=1&rel=0`;
+
+    document.getElementById("modalOverlay").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    document.getElementById("modalOverlay").classList.remove("open");
+    document.getElementById("modalIframe").src = "";
+    document.body.style.overflow = "";
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById("modalOverlay")) closeModal();
+  }
+
+  // Fechar com Escape
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  /* ======================================================
+     INICIALIZAÇÃO
+  ====================================================== */
+  renderCards(movies);
+</script>
+</body>
+</html>
